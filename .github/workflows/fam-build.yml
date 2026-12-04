@@ -1,0 +1,91 @@
+name: Build Nuvio Fam APK
+
+# Builds the family version of Nuvio from the `fam` branch.
+# Runs on every push to `fam`, or by hand from the Actions tab ("Run workflow").
+
+on:
+  push:
+    branches: [fam]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fam-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build fullRelease APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # Optional secret FAM_LOCAL_PROPERTIES: plain-text contents of local.properties
+      # (server URL/key, TMDB key etc.). Without it the app builds but can't sign in.
+      - name: Prepare local properties
+        env:
+          FAM_LOCAL_PROPERTIES: ${{ secrets.FAM_LOCAL_PROPERTIES }}
+        run: |
+          if [ -n "$FAM_LOCAL_PROPERTIES" ]; then
+            printf '%s\n' "$FAM_LOCAL_PROPERTIES" > local.properties
+            echo "Using FAM_LOCAL_PROPERTIES secret."
+          else
+            touch local.properties
+            echo "::warning::No FAM_LOCAL_PROPERTIES secret - the app will build but account sign-in won't work."
+          fi
+          touch local.dev.properties
+
+      # Signing: secrets FAM_KEYSTORE_BASE64 + FAM_KEYSTORE_PASSWORD (alias "fam").
+      # Without them a throwaway key is made, so that APK can't later be updated in place.
+      - name: Prepare signing key
+        env:
+          FAM_KEYSTORE_BASE64: ${{ secrets.FAM_KEYSTORE_BASE64 }}
+          FAM_KEYSTORE_PASSWORD: ${{ secrets.FAM_KEYSTORE_PASSWORD }}
+        run: |
+          ks="$RUNNER_TEMP/fam.jks"
+          if [ -n "$FAM_KEYSTORE_BASE64" ] && [ -n "$FAM_KEYSTORE_PASSWORD" ]; then
+            printf '%s' "$FAM_KEYSTORE_BASE64" | base64 --decode > "$ks"
+            pw="$FAM_KEYSTORE_PASSWORD"
+            echo "Signing with the Fam key."
+          else
+            pw=throwaway
+            keytool -genkeypair -keystore "$ks" -storepass "$pw" -keypass "$pw" \
+              -alias fam -dname "CN=Throwaway" -keyalg RSA -keysize 2048 -validity 10000
+            echo "::warning::No FAM_KEYSTORE secrets - signed with a throwaway key (test only)."
+          fi
+          {
+            echo "NUVIO_RELEASE_STORE_FILE=$ks"
+            echo "NUVIO_RELEASE_KEY_ALIAS=fam"
+            echo "NUVIO_RELEASE_KEY_PASSWORD=$pw"
+            echo "NUVIO_RELEASE_STORE_PASSWORD=$pw"
+          } >> "$GITHUB_ENV"
+
+      - name: Fetch Usenet native sidecars
+        run: |
+          python3 native/usenet/scripts/fetch_prebuilts.py
+          python3 native/usenet/scripts/check_prebuilts.py
+
+      - name: Build fullRelease APK
+        run: ./gradlew :app:assembleFullRelease --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuvio-fam-apk
+          path: app/build/outputs/apk/full/release/*universal*.apk
+          if-no-files-found: error
+          retention-days: 30
