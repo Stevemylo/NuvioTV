@@ -180,7 +180,8 @@ android {
         buildConfigField("String", "SENTRY_DSN", buildConfigString(sentryDsn))
 
         // In-app updater (GitHub Releases)
-        buildConfigField("String", "GITHUB_OWNER", "\"NuvioMedia\"")
+        // Nuvio Fam: point the in-app updater at our own fork, never the official releases.
+        buildConfigField("String", "GITHUB_OWNER", "\"Stevemylo\"")
         buildConfigField("String", "GITHUB_REPO", "\"NuvioTV\"")
     }
 
@@ -188,6 +189,8 @@ android {
     productFlavors {
         create("full") {
             dimension = "distribution"
+            // Nuvio Fam: own package so it installs alongside the official Nuvio.
+            applicationId = "com.mylonas.nuviofam"
             buildConfigField("boolean", "FEATURE_PLUGINS_ENABLED", "true")
             buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", "true")
             buildConfigField("boolean", "FEATURE_IN_APP_TRAILERS_ENABLED", "true")

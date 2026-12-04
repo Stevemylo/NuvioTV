@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nuvio Fam: app name shown on the TV (overrides "Nuvio" from main). -->
+<resources>
+    <string name="app_name">Nuvio Fam</string>
+</resources>
