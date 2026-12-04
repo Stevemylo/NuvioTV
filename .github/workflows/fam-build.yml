@@ -41,8 +41,12 @@ jobs:
           FAM_LOCAL_PROPERTIES: ${{ secrets.FAM_LOCAL_PROPERTIES }}
         run: |
           if [ -n "$FAM_LOCAL_PROPERTIES" ]; then
-            printf '%s\n' "$FAM_LOCAL_PROPERTIES" > local.properties
+            printf '%s\n' "$FAM_LOCAL_PROPERTIES" | tr -d '\r' > local.properties
             echo "Using FAM_LOCAL_PROPERTIES secret."
+            grep -q '^NUVIO_SUPABASE_ANON_KEY=..' local.properties || echo "::warning::FAM_LOCAL_PROPERTIES has no NUVIO_SUPABASE_ANON_KEY line."
+            if grep -q 'PASTE_YOUR_TMDB_KEY_HERE' local.properties || ! grep -q '^TMDB_API_KEY=..' local.properties; then
+              echo "::warning::TMDB_API_KEY is missing in FAM_LOCAL_PROPERTIES."
+            fi
           else
             touch local.properties
             echo "::warning::No FAM_LOCAL_PROPERTIES secret - the app will build but account sign-in won't work."
@@ -59,7 +63,11 @@ jobs:
           ks="$RUNNER_TEMP/fam.jks"
           if [ -n "$FAM_KEYSTORE_BASE64" ] && [ -n "$FAM_KEYSTORE_PASSWORD" ]; then
             printf '%s' "$FAM_KEYSTORE_BASE64" | base64 --decode > "$ks"
-            pw="$FAM_KEYSTORE_PASSWORD"
+            pw="$(printf '%s' "$FAM_KEYSTORE_PASSWORD" | tr -d '[:space:]')"
+            if ! keytool -list -keystore "$ks" -storepass "$pw" -alias fam >/dev/null 2>&1; then
+              echo "::error::FAM_KEYSTORE_BASE64 / FAM_KEYSTORE_PASSWORD don't open the key - re-paste those secrets."
+              exit 1
+            fi
             echo "Signing with the Fam key."
           else
             pw=throwaway
