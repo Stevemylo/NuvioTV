@@ -427,8 +427,11 @@ fun ProfileSelectionScreen(
                         }
                     },
                     onProfileLongPress = { profile ->
-                        suppressOptionsDialogFirstKeyUp = true
-                        longPressedProfile = profile
+                        // Nuvio Fam: no edit / copy-settings / delete menu on profiles.
+                        if (!com.nuvio.tv.BuildConfig.FAM_LOCKED) {
+                            suppressOptionsDialogFirstKeyUp = true
+                            longPressedProfile = profile
+                        }
                     },
                     onAddProfileClick = { showCreateProfile = true }
                 )

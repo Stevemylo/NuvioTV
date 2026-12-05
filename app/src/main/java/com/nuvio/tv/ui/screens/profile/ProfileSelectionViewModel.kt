@@ -57,7 +57,8 @@ class ProfileSelectionViewModel @Inject constructor(
     val profiles: StateFlow<List<UserProfile>> = profileManager.profiles
 
     val canAddProfile: Boolean
-        get() = profileManager.canCreateProfile
+        // Nuvio Fam: profiles are only created by the box owner (on nuvio.tv).
+        get() = !com.nuvio.tv.BuildConfig.FAM_LOCKED && profileManager.canCreateProfile
 
     private val _avatarCatalog = MutableStateFlow<List<AvatarCatalogItem>>(emptyList())
     val avatarCatalog: StateFlow<List<AvatarCatalogItem>> = _avatarCatalog.asStateFlow()
