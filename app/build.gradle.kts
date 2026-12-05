@@ -355,6 +355,8 @@ android {
         jniLibs {
             useLegacyPackaging = true
             keepDebugSymbols += "**/libnuvio_usenet.so"
+            // Nuvio Fam: TV boxes are all ARM - leave the x86 libraries out of every APK (much smaller download)
+            excludes += listOf("lib/x86/**", "lib/x86_64/**")
             // Audio Sync uses the JNI API; these unused native APIs duplicate runtime code.
             excludes += listOf("lib/*/libsherpa-onnx-c-api.so", "lib/*/libsherpa-onnx-cxx-api.so")
             // Keep one consistent native set across dependencies.
