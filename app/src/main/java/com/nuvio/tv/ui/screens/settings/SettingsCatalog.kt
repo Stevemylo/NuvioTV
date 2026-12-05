@@ -30,6 +30,8 @@ internal fun visibleSettingsCategories(
     isDebugBuild: Boolean,
     isWatchPartyAvailable: Boolean = false
 ): List<SettingsCategory> = SettingsCategory.entries.filter { category ->
+    // Nuvio Fam: every setting is fixed in the app, so family only see Account (sign in/out).
+    if (com.nuvio.tv.BuildConfig.FAM_LOCKED) return@filter category == SettingsCategory.ACCOUNT
     when (category) {
         SettingsCategory.ACCOUNT,
         SettingsCategory.PROFILES -> isPrimaryProfile

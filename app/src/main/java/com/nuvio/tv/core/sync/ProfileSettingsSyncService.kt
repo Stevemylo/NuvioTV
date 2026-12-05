@@ -178,6 +178,7 @@ internal fun shouldExcludePreferenceFromProfileSettingsSync(feature: String, key
 
 @Singleton
 class ProfileSettingsSyncService @Inject constructor(
+    @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
     private val authManager: AuthManager,
     private val postgrest: Postgrest,
     private val profileManager: ProfileManager,
@@ -219,6 +220,52 @@ class ProfileSettingsSyncService @Inject constructor(
 
     init {
         observeLocalSettingsChangesAndSync()
+        observeProfileForFamLock()
+    }
+
+    // ---- Nuvio Fam: settings locked to assets/fam_settings.json ----
+    private val famLockedFeatures: JsonObject? by lazy {
+        if (!com.nuvio.tv.BuildConfig.FAM_LOCKED) return@lazy null
+        runCatching {
+            val text = appContext.assets.open("fam_settings.json").bufferedReader().use { it.readText() }
+            kotlinx.serialization.json.Json.parseToJsonElement(text).jsonObject["features"]?.jsonObject
+        }.onFailure { Log.e(TAG, "Fam: could not read fam_settings.json", it) }.getOrNull()
+    }
+
+    private fun observeProfileForFamLock() {
+        if (!com.nuvio.tv.BuildConfig.FAM_LOCKED) return
+        scope.launch {
+            profileManager.activeProfileId.collect { profileId ->
+                runCatching { applyFamLockedSettings(profileId) }
+                    .onFailure { Log.e(TAG, "Fam: lock failed for profile $profileId", it) }
+            }
+        }
+    }
+
+    /** Writes every locked key over whatever the profile has; keys not in the file are left alone. */
+    suspend fun applyFamLockedSettings(profileId: Int) {
+        val features = famLockedFeatures ?: return
+        applyingRemoteBlob = true
+        try {
+            features.forEach { (feature, featureElement) ->
+                if (feature !in syncedFeatures) return@forEach
+                val featureJson = featureElement as? JsonObject ?: return@forEach
+                if (featureJson.isEmpty()) return@forEach
+                profileDataStoreFactory.get(profileId, feature).edit { mutablePrefs ->
+                    featureJson.forEach { (keyName, encodedValue) ->
+                        applyEncodedPreference(mutablePrefs, keyName, encodedValue)
+                    }
+                    if (feature == "layout_settings") {
+                        val discover = mutablePrefs[stringPreferencesKey("discover_location")]
+                        if (discover != null && discover != DiscoverLocation.OFF.name) {
+                            mutablePrefs[stringPreferencesKey("last_non_off_discover_location")] = discover
+                        }
+                    }
+                }
+            }
+        } finally {
+            applyingRemoteBlob = false
+        }
     }
 
     private suspend fun <T> withJwtRefreshRetry(block: suspend () -> T): T {
@@ -247,6 +294,15 @@ class ProfileSettingsSyncService @Inject constructor(
     }
 
     suspend fun pullCurrentProfileFromRemote(): Result<Boolean> = withContext(Dispatchers.IO) {
+        val result = pullCurrentProfileFromRemoteUnlocked()
+        if (com.nuvio.tv.BuildConfig.FAM_LOCKED) {
+            runCatching { applyFamLockedSettings(profileManager.activeProfileId.value) }
+                .onFailure { Log.e(TAG, "Fam: lock after pull failed", it) }
+        }
+        result
+    }
+
+    private suspend fun pullCurrentProfileFromRemoteUnlocked(): Result<Boolean> = withContext(Dispatchers.IO) {
         syncMutex.withLock {
             try {
                 val profileId = profileManager.activeProfileId.value

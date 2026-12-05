@@ -77,16 +77,16 @@ class DebridSettingsDataStore @Inject constructor(
                 )
             val streamSortMode = legacyModeForSortCriteria(streamPreferences.sortCriteria)
             DebridSettings(
-                enabled = prefs[enabledKey] ?: false,
+                enabled = famLockKeyActive || (prefs[enabledKey] ?: false),
                 cloudLibraryEnabled = prefs[cloudLibraryEnabledKey] ?: true,
-                torboxApiKey = prefs[torboxApiKeyKey] ?: "",
-                premiumizeApiKey = prefs[premiumizeApiKeyKey] ?: "",
-                realDebridApiKey = prefs[realDebridApiKeyKey] ?: "",
+                torboxApiKey = famTorboxKey(prefs[torboxApiKeyKey]),
+                premiumizeApiKey = famOtherKey(prefs[premiumizeApiKeyKey]),
+                realDebridApiKey = famOtherKey(prefs[realDebridApiKeyKey]),
                 preferredResolverProviderId = preferredResolverProviderId(
                     stored = prefs[preferredResolverProviderIdKey],
-                    torboxApiKey = prefs[torboxApiKeyKey] ?: "",
-                    premiumizeApiKey = prefs[premiumizeApiKeyKey] ?: "",
-                    realDebridApiKey = prefs[realDebridApiKeyKey] ?: ""
+                    torboxApiKey = famTorboxKey(prefs[torboxApiKeyKey]),
+                    premiumizeApiKey = famOtherKey(prefs[premiumizeApiKeyKey]),
+                    realDebridApiKey = famOtherKey(prefs[realDebridApiKeyKey])
                 ),
                 instantPlaybackPreparationLimit = normalizeDebridInstantPlaybackPreparationLimit(
                     prefs[instantPlaybackPreparationLimitKey] ?: 0
@@ -142,9 +142,9 @@ class DebridSettingsDataStore @Inject constructor(
             }
             val preferred = preferredResolverProviderId(
                 stored = prefs[preferredResolverProviderIdKey],
-                torboxApiKey = prefs[torboxApiKeyKey] ?: "",
-                premiumizeApiKey = prefs[premiumizeApiKeyKey] ?: "",
-                realDebridApiKey = prefs[realDebridApiKeyKey] ?: ""
+                torboxApiKey = famTorboxKey(prefs[torboxApiKeyKey]),
+                premiumizeApiKey = famOtherKey(prefs[premiumizeApiKeyKey]),
+                realDebridApiKey = famOtherKey(prefs[realDebridApiKeyKey])
             )
             prefs[preferredResolverProviderIdKey] = preferred
         }
@@ -454,4 +454,14 @@ class DebridSettingsDataStore @Inject constructor(
             sortCriteria = sortCriteriaValue ?: DebridStreamSortCriterion.originalOrder
         )
     }
+
+    // Nuvio Fam: the Torbox key comes from the build (FAM_TORBOX_API_KEY), not the account.
+    private val famLockKeyActive: Boolean
+        get() = com.nuvio.tv.BuildConfig.FAM_LOCKED && com.nuvio.tv.BuildConfig.FAM_TORBOX_API_KEY.isNotBlank()
+
+    private fun famTorboxKey(stored: String?): String =
+        if (famLockKeyActive) com.nuvio.tv.BuildConfig.FAM_TORBOX_API_KEY else stored ?: ""
+
+    private fun famOtherKey(stored: String?): String =
+        if (famLockKeyActive) "" else stored ?: ""
 }

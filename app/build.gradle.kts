@@ -179,6 +179,10 @@ android {
         buildConfigField("String", "SPONSOR_NAMES", buildConfigString(sponsorNames))
         buildConfigField("String", "SENTRY_DSN", buildConfigString(sentryDsn))
 
+        // Nuvio Fam: settings fixed from assets/fam_settings.json (full flavor) and hidden from the menu.
+        buildConfigField("boolean", "FAM_LOCKED", "true")
+        buildConfigField("String", "FAM_TORBOX_API_KEY", buildConfigString(localProperties.getProperty("FAM_TORBOX_API_KEY", "")))
+
         // In-app updater (GitHub Releases)
         // Nuvio Fam: point the in-app updater at our own fork, never the official releases.
         buildConfigField("String", "GITHUB_OWNER", "\"Stevemylo\"")

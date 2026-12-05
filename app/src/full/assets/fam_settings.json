@@ -1,0 +1,377 @@
+{
+ "version": 1,
+ "features": {
+  "tmdb_settings": {
+   "tmdb_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "tmdb_modern_home_enabled": {
+    "type": "boolean",
+    "value": true
+   }
+  },
+  "trakt_settings": {
+   "library_source_mode": {
+    "type": "string",
+    "value": "LOCAL"
+   },
+   "watch_progress_source": {
+    "type": "string",
+    "value": "NUVIO_SYNC"
+   },
+   "continue_watching_days_cap": {
+    "type": "int",
+    "value": 30
+   }
+  },
+  "debrid_settings": {
+   "debrid_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "stream_sort_mode": {
+    "type": "string",
+    "value": "DEFAULT"
+   },
+   "stream_hdr_filter": {
+    "type": "string",
+    "value": "EXCLUDE"
+   },
+   "stream_max_results": {
+    "type": "int",
+    "value": 0
+   },
+   "stream_preferences": {
+    "type": "string",
+    "value": "{\"excludedAudioChannels\":[],\"excludedAudioTags\":[],\"excludedEncodes\":[],\"excludedLanguages\":[],\"excludedQualities\":[],\"excludedReleaseGroups\":[],\"excludedResolutions\":[],\"excludedVisualTags\":[],\"maxPerQuality\":0,\"maxPerResolution\":0,\"maxResults\":0,\"preferredAudioChannels\":[\"CH_7_1\",\"CH_6_1\",\"CH_5_1\",\"CH_2_0\",\"UNKNOWN\"],\"preferredAudioTags\":[\"ATMOS\",\"DD_PLUS\",\"DD\",\"DTS_X\",\"DTS_HD_MA\",\"DTS_HD\",\"DTS_ES\",\"DTS\",\"TRUEHD\",\"OPUS\",\"FLAC\",\"AAC\",\"UNKNOWN\"],\"preferredEncodes\":[\"AV1\",\"HEVC\",\"AVC\",\"XVID\",\"DIVX\",\"UNKNOWN\"],\"preferredLanguages\":[],\"preferredQualities\":[\"BLURAY_REMUX\",\"BLURAY\",\"WEB_DL\",\"WEBRIP\",\"HDRIP\",\"HD_RIP\",\"DVDRIP\",\"HDTV\",\"CAM\",\"TS\",\"TC\",\"SCR\",\"UNKNOWN\"],\"preferredResolutions\":[\"P2160\",\"P1440\",\"P1080\",\"P720\",\"P576\",\"P480\",\"P360\",\"UNKNOWN\"],\"preferredVisualTags\":[\"HDR_DV\",\"DV_ONLY\",\"HDR_ONLY\",\"HDR10_PLUS\",\"HDR10\",\"DV\",\"HDR\",\"HLG\",\"TEN_BIT\",\"THREE_D\",\"IMAX\",\"AI\",\"SDR\",\"H_OU\",\"H_SBS\",\"UNKNOWN\"],\"requiredAudioChannels\":[],\"requiredAudioTags\":[],\"requiredEncodes\":[],\"requiredLanguages\":[],\"requiredQualities\":[],\"requiredReleaseGroups\":[],\"requiredResolutions\":[],\"requiredVisualTags\":[],\"sizeMaxGb\":0,\"sizeMinGb\":0,\"sortCriteria\":[]}"
+   },
+   "cloud_library_enabled": {
+    "type": "boolean",
+    "value": false
+   },
+   "stream_dolby_vision_filter": {
+    "type": "string",
+    "value": "EXCLUDE"
+   },
+   "debrid_stream_name_template": {
+    "type": "string",
+    "value": "⚡ {stream.resolution::exists[\"{stream.resolution::replace('2160p', '4K')}\"||\"size?\"]}{stream.visualTags::exists[\"{stream.visualTags::join('')::replace('10bit', ' (10bit)')::replace('IMAX', ' • 👁️ IMAX')}\"||\"\"]}{service.shortName::exists[\"{service.shortName::replace('PM', '🍒')::replace('TB', '🍀')}\"||\"\"]}{service.cached::isfalse[\" (NotCached❌)\"||\"\"]}"
+   },
+   "preferred_resolver_provider_id": {
+    "type": "string",
+    "value": "torbox"
+   },
+   "debrid_stream_description_template": {
+    "type": "string",
+    "value": "{stream.title::exists[\"🎬 {stream.title::title} \"||\"\"]}{stream.year::exists[\"({stream.year}) \"||\"\"]}{stream.rseMatched::exists[\"🎚️ {stream.rseMatched::first}\"||\"\"]}\n{stream.formattedSeasons::exists[\"🍂 {stream.formattedSeasons} \"||\"\"]}{stream.formattedEpisodes::exists[\"📺 {stream.formattedEpisodes}\"||\"\"]}\n{stream.size::>0[\"💾 {stream.size::bytes} \"||\"\"]}{stream.bitrate::>0[\"📶 {stream.bitrate::sbitrate} \"||\"\"]}{stream.quality::exists[\"📀 {stream.quality} \"||\"\"]}{stream.encode::exists[\"🎞️ {stream.encode}\"||\"\"]}\n{stream.audioTags::exists[\"🎶 {stream.audioTags::join(' | ')} \"||\"\"]}{stream.audioChannels::exists[\"🔊 {stream.audioChannels::join(' | ')}\"||\"\"]}\n{stream.languages::exists[\"🗣️ {stream.languageEmojis::join(' / ')}\"||\"\"]}{stream.releaseGroup::exists[\" 🏷️ {stream.releaseGroup}\"||\"\"]}"
+   },
+   "instant_playback_preparation_limit": {
+    "type": "int",
+    "value": 0
+   }
+  },
+  "layout_settings": {
+   "selected_layout": {
+    "type": "string",
+    "value": "MODERN"
+   },
+   "hero_catalog_key": {
+    "type": "string",
+    "value": "com.linvo.cinemeta_series_year"
+   },
+   "discover_location": {
+    "type": "string",
+    "value": "IN_SIDEBAR"
+   },
+   "has_chosen_layout": {
+    "type": "boolean",
+    "value": true
+   },
+   "hero_catalog_keys": {
+    "type": "string",
+    "value": "[\"com.linvo.cinemeta_series_year\",\"com.linvo.cinemeta_movie_year\"]"
+   },
+   "card_depth_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "follow_addons_order": {
+    "type": "boolean",
+    "value": false
+   },
+   "hero_section_enabled": {
+    "type": "boolean",
+    "value": false
+   },
+   "poster_card_width_dp": {
+    "type": "int",
+    "value": 126
+   },
+   "show_unaired_next_up": {
+    "type": "boolean",
+    "value": true
+   },
+   "poster_card_height_dp": {
+    "type": "int",
+    "value": 189
+   },
+   "modern_sidebar_enabled": {
+    "type": "boolean",
+    "value": false
+   },
+   "startup_splash_enabled": {
+    "type": "boolean",
+    "value": false
+   },
+   "hide_unreleased_content": {
+    "type": "boolean",
+    "value": true
+   },
+   "custom_poster_url_pattern": {
+    "type": "string",
+    "value": ""
+   },
+   "continue_watching_sort_mode": {
+    "type": "string",
+    "value": "DEFAULT"
+   },
+   "memory_only_vertical_scroll": {
+    "type": "boolean",
+    "value": true
+   },
+   "continue_watching_card_style": {
+    "type": "string",
+    "value": "CARD"
+   },
+   "sidebar_collapsed_by_default": {
+    "type": "boolean",
+    "value": false
+   },
+   "use_episode_thumbnails_in_cw": {
+    "type": "boolean",
+    "value": true
+   },
+   "next_up_from_furthest_episode": {
+    "type": "boolean",
+    "value": true
+   },
+   "smooth_bring_into_view_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "modern_hero_full_screen_backdrop": {
+    "type": "boolean",
+    "value": false
+   },
+   "modern_landscape_posters_enabled": {
+    "type": "boolean",
+    "value": false
+   },
+   "detail_page_trailer_button_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "fast_horizontal_navigation_enabled": {
+    "type": "boolean",
+    "value": false
+   },
+   "hero_description_auto_scroll_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "focused_poster_backdrop_trailer_muted": {
+    "type": "boolean",
+    "value": false
+   },
+   "focused_poster_backdrop_expand_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "focused_poster_backdrop_trailer_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "focused_poster_backdrop_expand_delay_seconds": {
+    "type": "int",
+    "value": 3
+   },
+   "focused_poster_backdrop_trailer_playback_target": {
+    "type": "string",
+    "value": "HERO_MEDIA"
+   }
+  },
+  "player_settings": {
+   "skip_intro_enabled": {
+    "type": "boolean",
+    "value": false
+   },
+   "subtitle_strip_sdh": {
+    "type": "boolean",
+    "value": true
+   },
+   "pause_overlay_enabled": {
+    "type": "boolean",
+    "value": false
+   },
+   "stream_auto_play_mode": {
+    "type": "string",
+    "value": "FIRST_STREAM"
+   },
+   "still_watching_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "stream_auto_play_regex": {
+    "type": "string",
+    "value": ""
+   },
+   "stream_auto_play_source": {
+    "type": "string",
+    "value": "INSTALLED_ADDONS_ONLY"
+   },
+   "preferred_audio_language": {
+    "type": "string",
+    "value": "en"
+   },
+   "addon_subtitle_startup_mode": {
+    "type": "string",
+    "value": "FAST_STARTUP"
+   },
+   "subtitle_preferred_language": {
+    "type": "string",
+    "value": "en"
+   },
+   "subtitle_use_forced_subtitles": {
+    "type": "boolean",
+    "value": true
+   },
+   "playback_issue_reports_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "stream_reuse_last_link_enabled": {
+    "type": "boolean",
+    "value": false
+   },
+   "still_watching_episode_threshold": {
+    "type": "int",
+    "value": 5
+   },
+   "stream_auto_play_selected_addons": {
+    "type": "string_set",
+    "value": []
+   },
+   "stream_auto_play_timeout_seconds": {
+    "type": "int",
+    "value": 15
+   },
+   "next_episode_threshold_percent_v2": {
+    "type": "float",
+    "value": 99
+   },
+   "post_play_recommendations_enabled": {
+    "type": "boolean",
+    "value": false
+   },
+   "stream_auto_play_immediate_addons": {
+    "type": "string_set",
+    "value": [
+     "STREAMS 2️⃣"
+    ]
+   },
+   "stream_auto_play_immediate_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "stream_auto_play_playlists_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "stream_auto_play_reuse_binge_group": {
+    "type": "boolean",
+    "value": true
+   },
+   "stream_reuse_last_link_cache_hours": {
+    "type": "int",
+    "value": 168
+   },
+   "stream_auto_play_next_episode_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "subtitle_show_only_preferred_languages": {
+    "type": "boolean",
+    "value": true
+   },
+   "addon_subtitle_startup_mode_auto_preferred": {
+    "type": "boolean",
+    "value": false
+   },
+   "stream_auto_play_any_source_fallback_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "stream_auto_play_any_source_fallback_seconds": {
+    "type": "int",
+    "value": 25
+   },
+   "stream_auto_play_prefer_bingegroup_next_episode": {
+    "type": "boolean",
+    "value": false
+   }
+  },
+  "mdblist_settings": {
+   "mdblist_show_mal": {
+    "type": "boolean",
+    "value": false
+   },
+   "mdblist_show_imdb": {
+    "type": "boolean",
+    "value": false
+   },
+   "mdblist_show_trakt": {
+    "type": "boolean",
+    "value": false
+   },
+   "mdblist_show_audience": {
+    "type": "boolean",
+    "value": false
+   },
+   "mdblist_show_tomatoes": {
+    "type": "boolean",
+    "value": false
+   },
+   "mdblist_show_letterboxd": {
+    "type": "boolean",
+    "value": false
+   },
+   "mdblist_show_metacritic": {
+    "type": "boolean",
+    "value": false
+   }
+  },
+  "trailer_settings": {
+   "trailer_enabled": {
+    "type": "boolean",
+    "value": false
+   },
+   "trailer_delay_seconds": {
+    "type": "int",
+    "value": 10
+   }
+  },
+  "animeskip_settings": {
+   "animeskip_enabled": {
+    "type": "boolean",
+    "value": false
+   }
+  },
+  "stream_badge_settings": {
+   "stream_badge_rules": {
+    "type": "string",
+    "value": ""
+   }
+  }
+ }
+}

@@ -47,6 +47,7 @@ jobs:
             if grep -q 'PASTE_YOUR_TMDB_KEY_HERE' local.properties || ! grep -q '^TMDB_API_KEY=..' local.properties; then
               echo "::warning::TMDB_API_KEY is missing in FAM_LOCAL_PROPERTIES."
             fi
+            grep -q '^FAM_TORBOX_API_KEY=..' local.properties || echo "::warning::FAM_TORBOX_API_KEY is missing in FAM_LOCAL_PROPERTIES - Torbox won't work."
           else
             touch local.properties
             echo "::warning::No FAM_LOCAL_PROPERTIES secret - the app will build but account sign-in won't work."
