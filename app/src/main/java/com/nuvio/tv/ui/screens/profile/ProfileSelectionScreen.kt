@@ -736,8 +736,7 @@ fun ProfileSelectionScreen(
                     }
                 }
 
-                // Nuvio Fam: only the box owner deletes profiles (on nuvio.tv).
-                if (!profile.isPrimary && !com.nuvio.tv.BuildConfig.FAM_LOCKED) {
+                if (!profile.isPrimary) {
                     Button(
                         onClick = {
                             longPressedProfile = null

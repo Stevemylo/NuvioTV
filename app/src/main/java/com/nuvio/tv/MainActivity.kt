@@ -1173,13 +1173,16 @@ open class MainActivity : ComponentActivity() {
                                     iconRes = R.raw.sidebar_library
                                 )
                             )
-                            add(
-                                DrawerItem(
-                                    route = Screen.Calendar.route,
-                                    label = strNavCalendar,
-                                    icon = Icons.Default.CalendarMonth
+                            // Nuvio Fam: no Calendar in the menu
+                            if (!BuildConfig.FAM_LOCKED) {
+                                add(
+                                    DrawerItem(
+                                        route = Screen.Calendar.route,
+                                        label = strNavCalendar,
+                                        icon = Icons.Default.CalendarMonth
+                                    )
                                 )
-                            )
+                            }
                             add(
                                 DrawerItem(
                                     route = Screen.Settings.route,

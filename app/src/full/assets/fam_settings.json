@@ -82,7 +82,7 @@
    },
    "discover_location": {
     "type": "string",
-    "value": "IN_SIDEBAR"
+    "value": "OFF"
    },
    "has_chosen_layout": {
     "type": "boolean",
