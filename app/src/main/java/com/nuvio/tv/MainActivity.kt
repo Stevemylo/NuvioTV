@@ -1302,6 +1302,18 @@ open class MainActivity : ComponentActivity() {
                                 }
                             }
 
+                            // Nuvio 2: our version and key group, small in the bottom-left corner of the main pages ("v9 i42")
+                            if (BuildConfig.FAM_LOCKED && currentRoute in rootRoutes) {
+                                androidx.tv.material3.Text(
+                                    text = BuildConfig.VERSION_NAME,
+                                    fontSize = 12.sp,
+                                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.45f),
+                                    modifier = Modifier
+                                        .align(androidx.compose.ui.Alignment.BottomStart)
+                                        .padding(start = 18.dp, bottom = 12.dp)
+                                )
+                            }
+
                             val autoNextOverlay by externalPlaybackTracker.autoNextOverlay.collectAsState()
                             autoNextOverlay?.let { ov ->
                                 com.nuvio.tv.ui.screens.player.LoadingOverlay(
