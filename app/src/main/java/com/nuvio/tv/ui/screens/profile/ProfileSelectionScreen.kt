@@ -427,11 +427,8 @@ fun ProfileSelectionScreen(
                         }
                     },
                     onProfileLongPress = { profile ->
-                        // Nuvio Fam: no edit / copy-settings / delete menu on profiles.
-                        if (!com.nuvio.tv.BuildConfig.FAM_LOCKED) {
-                            suppressOptionsDialogFirstKeyUp = true
-                            longPressedProfile = profile
-                        }
+                        suppressOptionsDialogFirstKeyUp = true
+                        longPressedProfile = profile
                     },
                     onAddProfileClick = { showCreateProfile = true }
                 )
@@ -679,7 +676,8 @@ fun ProfileSelectionScreen(
                     Text(stringResource(R.string.profile_edit_label))
                 }
 
-                if (profiles.size > 1) {
+                // Nuvio Fam: no copying settings between profiles.
+                if (profiles.size > 1 && !com.nuvio.tv.BuildConfig.FAM_LOCKED) {
                     Button(
                         onClick = {
                             longPressedProfile = null
@@ -738,7 +736,8 @@ fun ProfileSelectionScreen(
                     }
                 }
 
-                if (!profile.isPrimary) {
+                // Nuvio Fam: only the box owner deletes profiles (on nuvio.tv).
+                if (!profile.isPrimary && !com.nuvio.tv.BuildConfig.FAM_LOCKED) {
                     Button(
                         onClick = {
                             longPressedProfile = null

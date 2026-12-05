@@ -252,7 +252,19 @@ class ProfileSelectionViewModel @Inject constructor(
         if (_isSaving.value) return
         viewModelScope.launch {
             _isSaving.value = true
-            profileManager.updateProfile(profile)
+            val toSave = if (com.nuvio.tv.BuildConfig.FAM_LOCKED) {
+                // Nuvio Fam: refresh from the account first so we never push stale data, and only
+                // let the box change name / avatar - add-on and plugin sharing stay as set on nuvio.tv.
+                profileSyncService.pullFromRemote(force = true)
+                val current = profileManager.profiles.value.firstOrNull { it.id == profile.id }
+                if (current != null) {
+                    profile.copy(
+                        usesPrimaryAddons = current.usesPrimaryAddons,
+                        usesPrimaryPlugins = current.usesPrimaryPlugins
+                    )
+                } else profile
+            } else profile
+            profileManager.updateProfile(toSave)
             profileSyncService.pushToRemote()
             refreshProfilePinStates()
             _isSaving.value = false

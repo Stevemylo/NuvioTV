@@ -158,7 +158,10 @@ fun ModernHomeContent(
     val trailerPlaybackTarget = uiState.focusedPosterBackdropTrailerPlaybackTarget
     val effectiveAutoplayEnabled =
         uiState.focusedPosterBackdropTrailerEnabled &&
-            (useLandscapePosters || uiState.focusedPosterBackdropExpandEnabled)
+            (useLandscapePosters || uiState.focusedPosterBackdropExpandEnabled ||
+                // Nuvio Fam: play the focused poster's trailer in the hero without expanding the card.
+                (com.nuvio.tv.BuildConfig.FAM_LOCKED &&
+                    uiState.focusedPosterBackdropTrailerPlaybackTarget == FocusedPosterTrailerPlaybackTarget.HERO_MEDIA))
     val landscapeExpandedCardMode =
         useLandscapePosters &&
             effectiveAutoplayEnabled &&

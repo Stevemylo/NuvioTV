@@ -186,7 +186,7 @@
    },
    "focused_poster_backdrop_expand_enabled": {
     "type": "boolean",
-    "value": true
+    "value": false
    },
    "focused_poster_backdrop_trailer_enabled": {
     "type": "boolean",
