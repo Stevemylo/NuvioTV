@@ -51,6 +51,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
@@ -386,6 +387,7 @@ open class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        com.nuvio.tv.core.fam.FamTools.init(this)
         isFirstResumeAfterCreate = true
         window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
 
@@ -1185,6 +1187,16 @@ open class MainActivity : ComponentActivity() {
                                     iconRes = R.raw.sidebar_settings
                                 )
                             )
+                            // Nuvio Fam: closes the app completely and opens it again
+                            if (BuildConfig.FAM_LOCKED) {
+                                add(
+                                    DrawerItem(
+                                        route = com.nuvio.tv.core.fam.FamTools.RESTART_ROUTE,
+                                        label = "Restart",
+                                        icon = Icons.Default.RestartAlt
+                                    )
+                                )
+                            }
                         }
                     }
                     val selectedDrawerRoute = drawerItems.firstOrNull { item ->
@@ -2459,6 +2471,10 @@ private fun navigateToDrawerRoute(
     currentRoute: String?,
     targetRoute: String
 ) {
+    if (targetRoute == com.nuvio.tv.core.fam.FamTools.RESTART_ROUTE) {
+        com.nuvio.tv.core.fam.FamTools.restart(navController.context)
+        return
+    }
     if (currentRoute == targetRoute) {
         if (targetRoute == Screen.Home.route) {
             // Scroll Home to top by clearing saved focus/scroll state on the ViewModel.

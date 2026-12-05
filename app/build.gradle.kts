@@ -194,7 +194,7 @@ android {
         create("full") {
             dimension = "distribution"
             // Nuvio Fam: own package so it installs alongside the official Nuvio.
-            applicationId = "com.mylonas.nuviofam"
+            applicationId = "com.nuviofam.tv"
             buildConfigField("boolean", "FEATURE_PLUGINS_ENABLED", "true")
             buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", "true")
             buildConfigField("boolean", "FEATURE_IN_APP_TRAILERS_ENABLED", "true")
@@ -313,7 +313,8 @@ android {
         abi {
             isEnable = !buildingAppBundle
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            // Nuvio Fam: TV boxes are all ARM, so leave out x86 (smaller APK, faster downloads)
+            include("armeabi-v7a", "arm64-v8a")
             isUniversalApk = true
         }
     }
