@@ -3064,7 +3064,8 @@ private fun PlayerControlsOverlay(
                             onClick = onPlayNextEpisode,
                             upFocusRequester = progressUpTarget,
                             onDownKey = onHideControls,
-                            onFocused = onResetHideTimer
+                            onFocused = onResetHideTimer,
+                            label = "Next episode"
                         )
                     }
 
@@ -3076,7 +3077,8 @@ private fun PlayerControlsOverlay(
                             onClick = onShowSubtitleDialog,
                             upFocusRequester = progressUpTarget,
                             onDownKey = onHideControls,
-                            onFocused = onResetHideTimer
+                            onFocused = onResetHideTimer,
+                            label = "Subtitles"
                         )
                     }
 
@@ -3088,7 +3090,8 @@ private fun PlayerControlsOverlay(
                             onClick = onShowAudioDialog,
                             upFocusRequester = progressUpTarget,
                             onDownKey = onHideControls,
-                            onFocused = onResetHideTimer
+                            onFocused = onResetHideTimer,
+                            label = "Language / Track"
                         )
                     }
 
@@ -3099,7 +3102,8 @@ private fun PlayerControlsOverlay(
                             onClick = onShowChaptersPanel,
                             upFocusRequester = progressUpTarget,
                             onDownKey = onHideControls,
-                            onFocused = onResetHideTimer
+                            onFocused = onResetHideTimer,
+                            label = "Chapters"
                         )
                     }
 
@@ -3110,7 +3114,8 @@ private fun PlayerControlsOverlay(
                         onClick = onShowSourcesPanel,
                         upFocusRequester = progressUpTarget,
                         onDownKey = onHideControls,
-                        onFocused = onResetHideTimer
+                        onFocused = onResetHideTimer,
+                            label = "Change link"
                     )
 
                     // In the main row: a disc's extras are easy to miss behind the more-actions button.
@@ -3133,11 +3138,13 @@ private fun PlayerControlsOverlay(
                             onClick = onShowEpisodesPanel,
                             upFocusRequester = progressUpTarget,
                             onDownKey = onHideControls,
-                            onFocused = onResetHideTimer
+                            onFocused = onResetHideTimer,
+                            label = "Episodes"
                         )
                     }
 
-                    if (onShowPartyPanel != null) {
+                    // Nuvio Fam: no watch party button.
+                    if (onShowPartyPanel != null && !com.nuvio.tv.BuildConfig.FAM_LOCKED) {
                         ControlButton(
                             icon = Icons.Rounded.Groups,
                             contentDescription = stringResource(R.string.party_title),
@@ -3173,7 +3180,8 @@ private fun PlayerControlsOverlay(
                                 },
                                 upFocusRequester = progressUpTarget,
                                 onDownKey = onHideControls,
-                                onFocused = onResetHideTimer
+                                onFocused = onResetHideTimer,
+                            label = "Speed"
                             )
                             ControlButton(
                                 icon = Icons.Default.AspectRatio,
@@ -3184,7 +3192,8 @@ private fun PlayerControlsOverlay(
                                 },
                                 upFocusRequester = progressUpTarget,
                                 onDownKey = onHideControls,
-                                onFocused = onResetHideTimer
+                                onFocused = onResetHideTimer,
+                            label = "Picture size"
                             )
                             ControlButton(
                                 icon = Icons.Default.SwapHoriz,
@@ -3201,7 +3210,8 @@ private fun PlayerControlsOverlay(
                                     onClick = openInExternalPlayer,
                                     upFocusRequester = progressUpTarget,
                                     onDownKey = onHideControls,
-                                    onFocused = onResetHideTimer
+                                    onFocused = onResetHideTimer,
+                            label = "Change player"
                                 )
                             }
                             ControlButton(
@@ -3213,9 +3223,11 @@ private fun PlayerControlsOverlay(
                                 focusRequester = streamInfoFocusRequester,
                                 upFocusRequester = progressUpTarget,
                                 onDownKey = onHideControls,
-                                onFocused = onResetHideTimer
+                                onFocused = onResetHideTimer,
+                            label = "Info"
                             )
-                            if (uiState.playbackIssueReportsEnabled) {
+                            // Nuvio Fam: no "report a playback problem" (bug) button.
+                            if (uiState.playbackIssueReportsEnabled && !com.nuvio.tv.BuildConfig.FAM_LOCKED) {
                                 ReportControlButton(
                                     reportId = uiState.playbackIssueReportId,
                                     showReportId = reportCodeVisible,
@@ -3366,6 +3378,46 @@ private fun ReportControlButton(
 
 @Composable
 private fun ControlButton(
+    icon: ImageVector,
+    iconPainter: Painter? = null,
+    contentDescription: String,
+    onClick: () -> Unit,
+    focusRequester: FocusRequester? = null,
+    upFocusRequester: FocusRequester? = null,
+    enabled: Boolean = true,
+    onDownKey: (() -> Unit)? = null,
+    onFocused: (() -> Unit)? = null,
+    contentColor: Color = Color.White,
+    label: String? = null
+) {
+    if (!com.nuvio.tv.BuildConfig.FAM_LOCKED) {
+        ControlButtonCore(icon, iconPainter, contentDescription, onClick, focusRequester, upFocusRequester,
+            enabled, onDownKey, onFocused, contentColor)
+        return
+    }
+    // Nuvio Fam: a small name in a black bar above each player button, so newcomers know what it does.
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(modifier = Modifier.height(22.dp), contentAlignment = Alignment.Center) {
+            if (label != null) {
+                Text(
+                    text = label,
+                    color = Color.White,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .background(Color.Black.copy(alpha = 0.85f), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        ControlButtonCore(icon, iconPainter, contentDescription, onClick, focusRequester, upFocusRequester,
+            enabled, onDownKey, onFocused, contentColor)
+    }
+}
+
+@Composable
+private fun ControlButtonCore(
     icon: ImageVector,
     iconPainter: Painter? = null,
     contentDescription: String,
