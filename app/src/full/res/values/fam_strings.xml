@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nuvio Fam: app name shown on the TV (overrides "Nuvio" from main). -->
+<!-- Nuvio Fam ("Nuvio 2"): overrides for the full flavor (main values/ only). -->
 <resources>
-    <string name="app_name">Nuvio Fam</string>
+    <string name="app_name">Nuvio 2</string>
+    <string name="play_manually">Choose link</string>
 </resources>

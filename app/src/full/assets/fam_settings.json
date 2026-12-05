@@ -244,7 +244,7 @@
    },
    "playback_issue_reports_enabled": {
     "type": "boolean",
-    "value": true
+    "value": false
    },
    "stream_reuse_last_link_enabled": {
     "type": "boolean",

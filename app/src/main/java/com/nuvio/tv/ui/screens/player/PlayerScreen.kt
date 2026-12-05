@@ -356,6 +356,8 @@ fun PlayerScreen(
         }
     }
 
+    // Nuvio Fam: Back while watching opens a small menu: [Exit (press Back again)] [Change link]
+    var famExitMenu by remember { mutableStateOf(false) }
     val handleBackPress = handleBackPress@{
         if (externalHandoffInProgress) return@handleBackPress
         if (postPlayRecommendationState.canReturnToPlayer && !uiState.playbackEnded) {
@@ -420,13 +422,29 @@ fun PlayerScreen(
             viewModel.onEvent(PlayerEvent.OnDismissStillWatchingPrompt)
         } else if (uiState.showControls) {
             viewModel.hideControls()
+        } else if (com.nuvio.tv.BuildConfig.FAM_LOCKED && !famExitMenu) {
+            famExitMenu = true
         } else {
+            famExitMenu = false
             exitPlayer()
         }
     }
 
     BackHandler {
         handleBackPress()
+    }
+
+    if (famExitMenu) {
+        FamExitMenu(
+            onExit = {
+                famExitMenu = false
+                exitPlayer()
+            },
+            onChangeLink = {
+                famExitMenu = false
+                viewModel.onEvent(PlayerEvent.OnShowSourcesPanel)
+            }
+        )
     }
 
     LaunchedEffect(
@@ -4808,4 +4826,33 @@ private fun PlayerBufferingIndicator(
             LoadingIndicator()
         }
     }
+}
+
+// Nuvio Fam: the menu shown when Back is pressed while a movie or episode is playing.
+@Composable
+private fun FamExitMenu(onExit: () -> Unit, onChangeLink: () -> Unit) {
+    val exitFocus = remember { FocusRequester() }
+    Dialog(onDismissRequest = onExit) { // Back inside the menu = exit
+        Column(
+            modifier = Modifier
+                .background(Color.Black.copy(alpha = 0.9f), RoundedCornerShape(16.dp))
+                .padding(horizontal = 28.dp, vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            androidx.tv.material3.Button(
+                onClick = onExit,
+                modifier = Modifier.width(300.dp).focusRequester(exitFocus)
+            ) {
+                androidx.tv.material3.Text("Exit (press Back again)", fontSize = 18.sp)
+            }
+            androidx.tv.material3.Button(
+                onClick = onChangeLink,
+                modifier = Modifier.width(300.dp)
+            ) {
+                androidx.tv.material3.Text("Change link", fontSize = 18.sp)
+            }
+        }
+    }
+    LaunchedEffect(Unit) { runCatching { exitFocus.requestFocus() } }
 }

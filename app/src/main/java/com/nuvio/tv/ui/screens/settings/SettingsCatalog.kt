@@ -33,7 +33,8 @@ internal fun visibleSettingsCategories(
     // Nuvio Fam: every setting is fixed in the app; family only see Account (sign in/out)
     // and Playback, which shows just the Audio section (speakers / soundbars differ per home).
     if (com.nuvio.tv.BuildConfig.FAM_LOCKED) {
-        return@filter category == SettingsCategory.ACCOUNT || category == SettingsCategory.PLAYBACK
+        return@filter category == SettingsCategory.ACCOUNT || category == SettingsCategory.PLAYBACK ||
+            category == SettingsCategory.ADVANCED
     }
     when (category) {
         SettingsCategory.ACCOUNT,

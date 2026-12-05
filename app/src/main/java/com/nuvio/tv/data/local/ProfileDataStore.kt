@@ -62,15 +62,18 @@ class ProfileDataStore @Inject constructor(
     }
 
     val rememberLastProfileEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[rememberLastProfileEnabledKey] ?: false
+        // Nuvio Fam: on by default, but people can still switch it off (Settings > Advanced)
+        prefs[rememberLastProfileEnabledKey] ?: com.nuvio.tv.BuildConfig.FAM_LOCKED
     }
 
     val confirmExitEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[confirmExitEnabledKey] ?: false
+        // Nuvio Fam: always off
+        if (com.nuvio.tv.BuildConfig.FAM_LOCKED) false else prefs[confirmExitEnabledKey] ?: false
     }
 
     val startupSplashEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[startupSplashEnabledKey] ?: true
+        // Nuvio Fam: always off
+        if (com.nuvio.tv.BuildConfig.FAM_LOCKED) false else prefs[startupSplashEnabledKey] ?: true
     }
 
     suspend fun setActiveProfile(id: Int) {

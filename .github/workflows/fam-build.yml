@@ -91,6 +91,22 @@ jobs:
       - name: Build fullRelease APK
         run: ./gradlew :app:assembleFullRelease --stacktrace
 
+      # The video-player libraries come in through pickFirsts, which the packaging excludes don't catch,
+      # so strip every x86 library from the finished APK and sign it again (TV boxes are all ARM).
+      - name: Strip x86 libraries
+        run: |
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          for apk in app/build/outputs/apk/full/release/*universal*.apk; do
+            zip -q -d "$apk" 'lib/x86/*' 'lib/x86_64/*' || true
+            "$BT/zipalign" -f -p 4 "$apk" "$apk.aligned"
+            "$BT/apksigner" sign --ks "$NUVIO_RELEASE_STORE_FILE" --ks-pass "pass:$NUVIO_RELEASE_STORE_PASSWORD" \
+              --ks-key-alias "$NUVIO_RELEASE_KEY_ALIAS" --key-pass "pass:$NUVIO_RELEASE_KEY_PASSWORD" \
+              --out "$apk" "$apk.aligned"
+            rm -f "$apk.aligned" "$apk.idsig"
+            "$BT/apksigner" verify "$apk"
+            ls -la "$apk"
+          done
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

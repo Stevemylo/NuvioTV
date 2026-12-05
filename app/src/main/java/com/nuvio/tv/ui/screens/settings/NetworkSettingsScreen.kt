@@ -413,6 +413,37 @@ fun AdvancedSettingsContent(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // Nuvio Fam: Advanced only offers "Remember Last Profile"; everything else is fixed in the app.
+        if (com.nuvio.tv.BuildConfig.FAM_LOCKED) {
+            item(key = "fam_startup") {
+                SettingsGroupCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = stringResource(R.string.advanced_section_startup)
+                ) {
+                    val famProfileManager = remember {
+                        dagger.hilt.android.EntryPointAccessors.fromApplication(
+                            context.applicationContext,
+                            ProfileManagerEntryPoint::class.java
+                        ).profileManager()
+                    }
+                    val famRememberLast by famProfileManager.rememberLastProfileEnabled.collectAsState()
+                    SettingsToggleRow(
+                        title = stringResource(R.string.advanced_remember_last_profile),
+                        subtitle = stringResource(R.string.advanced_remember_last_profile_subtitle),
+                        checked = famRememberLast,
+                        modifier = if (initialFocusRequester != null) {
+                            Modifier.focusRequester(initialFocusRequester)
+                        } else Modifier,
+                        onToggle = {
+                            scope.launch {
+                                famProfileManager.setRememberLastProfileEnabled(!famRememberLast)
+                            }
+                        }
+                    )
+                }
+            }
+            return@LazyColumn
+        }
         item(key = "header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
