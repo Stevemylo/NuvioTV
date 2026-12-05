@@ -319,6 +319,14 @@
    "stream_auto_play_prefer_bingegroup_next_episode": {
     "type": "boolean",
     "value": false
+   },
+   "frame_rate_matching": {
+    "type": "boolean",
+    "value": true
+   },
+   "frame_rate_matching_mode": {
+    "type": "string",
+    "value": "START_STOP"
    }
   },
   "mdblist_settings": {
