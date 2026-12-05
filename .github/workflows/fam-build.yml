@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [i42, bb3]
+        group: [i42]   # v10 test: i42 only (put bb3 back for the next release)
 
     steps:
       - name: Checkout

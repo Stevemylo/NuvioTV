@@ -358,6 +358,8 @@ fun PlayerScreen(
 
     // Nuvio Fam: Back while watching opens a small menu: [Exit (press Back again)] [Change link]
     var famExitMenu by remember { mutableStateOf(false) }
+    // Nuvio 2: OK while watching pauses and opens the red menu
+    var famPauseMenu by remember { mutableStateOf(false) }
     val handleBackPress = handleBackPress@{
         if (externalHandoffInProgress) return@handleBackPress
         if (postPlayRecommendationState.canReturnToPlayer && !uiState.playbackEnded) {
@@ -422,6 +424,8 @@ fun PlayerScreen(
             viewModel.onEvent(PlayerEvent.OnDismissStillWatchingPrompt)
         } else if (uiState.showControls) {
             viewModel.hideControls()
+            // Nuvio 2: paused with the control bar up -> Back brings the red menu back
+            if (com.nuvio.tv.BuildConfig.FAM_LOCKED && !uiState.isPlaying) famPauseMenu = true
         } else if (com.nuvio.tv.BuildConfig.FAM_LOCKED && !famExitMenu) {
             famExitMenu = true
         } else {
@@ -432,6 +436,55 @@ fun PlayerScreen(
 
     BackHandler {
         handleBackPress()
+    }
+
+    if (famPauseMenu) {
+        val famContext = LocalContext.current
+        val famTriedTracks = remember(uiState.currentStreamUrl) { mutableSetOf<Int>() }
+        val isSeries = uiState.currentSeason != null && uiState.currentEpisode != null
+        FamPauseMenu(
+            title = uiState.title,
+            subtitle = if (isSeries) "S${uiState.currentSeason} E${uiState.currentEpisode}" +
+                (uiState.currentEpisodeTitle?.let { "  •  $it" } ?: "") else null,
+            showEpisodes = isSeries,
+            showNextEpisode = isSeries && uiState.nextEpisode != null,
+            onResume = {
+                famPauseMenu = false
+                viewModel.onEvent(PlayerEvent.OnSetPlaybackPaused(paused = false))
+            },
+            onSubtitles = {
+                famPauseMenu = false
+                viewModel.onEvent(PlayerEvent.OnShowSubtitleOverlay)
+            },
+            onLanguage = {
+                famPauseMenu = false
+                val msg = famSmartAudio(
+                    uiState = uiState,
+                    tried = famTriedTracks,
+                    onSelect = { viewModel.onEvent(PlayerEvent.OnSelectAudioTrack(it)) },
+                    onNextLink = { viewModel.onEvent(PlayerEvent.OnFamNextLink) }
+                )
+                if (msg != null) android.widget.Toast.makeText(famContext, msg, android.widget.Toast.LENGTH_LONG).show()
+                viewModel.onEvent(PlayerEvent.OnSetPlaybackPaused(paused = false))
+            },
+            onNextLink = {
+                famPauseMenu = false
+                viewModel.onEvent(PlayerEvent.OnFamNextLink)
+            },
+            onNextEpisode = {
+                famPauseMenu = false
+                viewModel.onEvent(PlayerEvent.OnPlayNextEpisode)
+            },
+            onEpisodes = {
+                famPauseMenu = false
+                viewModel.onEvent(PlayerEvent.OnShowEpisodesPanel)
+            },
+            onDown = {
+                // Down from the last pill: the usual control bar (Back brings the red menu back)
+                famPauseMenu = false
+                viewModel.onEvent(PlayerEvent.OnToggleControls)
+            }
+        )
     }
 
     if (famExitMenu) {
@@ -922,7 +975,12 @@ fun PlayerScreen(
                     when (keyEvent.nativeKeyEvent.keyCode) {
                         KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                             if (!uiState.showControls) {
-                                viewModel.onEvent(PlayerEvent.OnPlayPause)
+                                if (com.nuvio.tv.BuildConfig.FAM_LOCKED) {
+                                    viewModel.onEvent(PlayerEvent.OnSetPlaybackPaused(paused = true))
+                                    famPauseMenu = true
+                                } else {
+                                    viewModel.onEvent(PlayerEvent.OnPlayPause)
+                                }
                                 true
                             } else {
                                 // Let the focused button handle it
@@ -4855,4 +4913,129 @@ private fun FamExitMenu(onExit: () -> Unit, onChangeLink: () -> Unit) {
         }
     }
     LaunchedEffect(Unit) { runCatching { exitFocus.requestFocus() } }
+}
+
+// Nuvio 2: "Change language / Track", done for you. Each press goes one step further:
+// 1. an English track (by language or name) that isn't playing -> switch to it;
+// 2. otherwise a track with no language set (often an English "Stereo" track) not tried yet -> try it;
+// 3. otherwise -> the next link. Returns the message to show.
+private fun famSmartAudio(
+    uiState: PlayerUiState,
+    tried: MutableSet<Int>,
+    onSelect: (Int) -> Unit,
+    onNextLink: () -> Unit
+): String? {
+    val tracks = if (uiState.serverAudioTracks.isNotEmpty()) uiState.serverAudioTracks else uiState.audioTracks
+    fun isSelected(t: TrackInfo) = t.isSelected ||
+        (uiState.serverAudioTracks.isEmpty() && t.index == uiState.selectedAudioTrackIndex)
+    fun isEnglish(t: TrackInfo): Boolean {
+        val lang = t.language?.trim()?.lowercase().orEmpty()
+        val name = t.name.lowercase()
+        return lang == "en" || lang == "eng" || lang == "english" || lang.startsWith("en-") || lang.startsWith("en_") ||
+            name.contains("english") || name.contains("(en)") || name.contains("[en]")
+    }
+    fun isUnlabelled(t: TrackInfo): Boolean {
+        val lang = t.language?.trim()?.lowercase().orEmpty()
+        return lang.isEmpty() || lang == "und" || lang == "unknown" || lang == "null"
+    }
+    val current = tracks.firstOrNull { isSelected(it) }
+    current?.let { tried += it.index }
+    val english = tracks.firstOrNull { isEnglish(it) && !isSelected(it) && it.index !in tried }
+    if (english != null && (current == null || !isEnglish(current))) {
+        tried += english.index
+        onSelect(english.index)
+        return "Switched to English audio"
+    }
+    val other = tracks.firstOrNull { !isSelected(it) && it.index !in tried && (isUnlabelled(it) || isEnglish(it)) }
+    if (other != null) {
+        tried += other.index
+        onSelect(other.index)
+        return "Trying another audio track"
+    }
+    onNextLink()
+    return "No English audio here - trying the next link"
+}
+
+// Nuvio 2: the red pause menu (OK while watching).
+@Composable
+private fun FamPauseMenu(
+    title: String,
+    subtitle: String?,
+    showEpisodes: Boolean,
+    showNextEpisode: Boolean,
+    onResume: () -> Unit,
+    onSubtitles: () -> Unit,
+    onLanguage: () -> Unit,
+    onNextLink: () -> Unit,
+    onNextEpisode: () -> Unit,
+    onEpisodes: () -> Unit,
+    onDown: () -> Unit
+) {
+    val resumeFocus = remember { FocusRequester() }
+    val items = buildList {
+        add("Resume" to onResume)
+        add("Subtitles" to onSubtitles)
+        add("Change language / Track" to onLanguage)
+        add("Next link" to onNextLink)
+        if (showNextEpisode) add("Next episode" to onNextEpisode)
+        if (showEpisodes) add("Episodes" to onEpisodes)
+    }
+    Dialog(
+        onDismissRequest = onResume, // Back = Resume
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 40.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items.forEachIndexed { i, (label, action) ->
+                    val last = i == items.lastIndex
+                    var mod = Modifier.width(300.dp)
+                    if (i == 0) mod = mod.focusRequester(resumeFocus)
+                    if (last) mod = mod.onPreviewKeyEvent { e ->
+                        if (e.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                            if (e.nativeKeyEvent.action == KeyEvent.ACTION_DOWN) onDown()
+                            true
+                        } else false
+                    }
+                    androidx.tv.material3.Button(
+                        onClick = action,
+                        modifier = mod,
+                        shape = androidx.tv.material3.ButtonDefaults.shape(shape = RoundedCornerShape(50)),
+                        colors = androidx.tv.material3.ButtonDefaults.colors(
+                            containerColor = Color(0xFFB2121A),
+                            contentColor = Color.White,
+                            focusedContainerColor = Color(0xFFE50914),
+                            focusedContentColor = Color.White
+                        ),
+                        border = androidx.tv.material3.ButtonDefaults.border(
+                            focusedBorder = androidx.tv.material3.Border(
+                                border = androidx.compose.foundation.BorderStroke(3.dp, Color.White),
+                                shape = RoundedCornerShape(50)
+                            )
+                        )
+                    ) {
+                        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            androidx.tv.material3.Text(label, fontSize = 18.sp)
+                        }
+                    }
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 56.dp, bottom = 40.dp)
+            ) {
+                androidx.tv.material3.Text(title, fontSize = 26.sp, color = Color.White)
+                if (subtitle != null) androidx.tv.material3.Text(subtitle, fontSize = 16.sp, color = Color(0xFFDDDDDD))
+                androidx.tv.material3.Text("▼  Down for all controls", fontSize = 12.sp, color = Color(0x99FFFFFF),
+                    modifier = Modifier.padding(top = 10.dp))
+            }
+        }
+    }
+    LaunchedEffect(Unit) { runCatching { resumeFocus.requestFocus() } }
 }
