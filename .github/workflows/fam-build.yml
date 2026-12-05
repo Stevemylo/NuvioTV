@@ -1,5 +1,8 @@
 name: Build Nuvio Fam APK
 
+# One APK per Torbox key group (matrix below). Group i42 uses FAM_TORBOX_API_KEY from FAM_LOCAL_PROPERTIES
+# (or secret FAM_TORBOX_KEY_I42 if set); every other group needs its own secret FAM_TORBOX_KEY_<GROUP>.
+
 # Builds the family version of Nuvio from the `fam` branch.
 # Runs on every push to `fam`, or by hand from the Actions tab ("Run workflow").
 
@@ -17,9 +20,13 @@ concurrency:
 
 jobs:
   build:
-    name: Build fullRelease APK
+    name: Build Nuvio 2 (${{ matrix.group }})
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [i42, bb3]
 
     steps:
       - name: Checkout
@@ -53,6 +60,32 @@ jobs:
             echo "::warning::No FAM_LOCAL_PROPERTIES secret - the app will build but account sign-in won't work."
           fi
           touch local.dev.properties
+
+      # Torbox key for this group (from a private secret, never from the code).
+      - name: Set Torbox key group
+        env:
+          GROUP: ${{ matrix.group }}
+          KEY_I42: ${{ secrets.FAM_TORBOX_KEY_I42 }}
+          KEY_BB3: ${{ secrets.FAM_TORBOX_KEY_BB3 }}
+        run: |
+          case "$GROUP" in
+            i42) key="$KEY_I42" ;;
+            bb3) key="$KEY_BB3" ;;
+            *) key="" ;;
+          esac
+          key="$(printf '%s' "$key" | tr -d '[:space:]')"
+          if [ -n "$key" ]; then
+            grep -v '^FAM_TORBOX_API_KEY=' local.properties > lp.tmp || true
+            mv lp.tmp local.properties
+            echo "FAM_TORBOX_API_KEY=$key" >> local.properties
+            echo "Group $GROUP: Torbox key from its own secret."
+          elif [ "$GROUP" != "i42" ]; then
+            echo "::error::Secret FAM_TORBOX_KEY_$(echo "$GROUP" | tr a-z A-Z) is missing - not building $GROUP with another group's key."
+            exit 1
+          else
+            echo "Group i42: Torbox key from FAM_LOCAL_PROPERTIES."
+          fi
+          echo "FAM_GROUP=$GROUP" >> local.properties
 
       # Signing: secrets FAM_KEYSTORE_BASE64 + FAM_KEYSTORE_PASSWORD (alias "fam").
       # Without them a throwaway key is made, so that APK can't later be updated in place.
@@ -104,13 +137,16 @@ jobs:
               --out "$apk" "$apk.aligned"
             rm -f "$apk.aligned" "$apk.idsig"
             "$BT/apksigner" verify "$apk"
-            ls -la "$apk"
+            ver="$(grep -oP 'val famVersion = \K[0-9]+' app/build.gradle.kts)"
+            mkdir -p out
+            cp "$apk" "out/Nuvio2_${{ matrix.group }}_v${ver}.apk"
+            ls -la out
           done
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: nuvio-fam-apk
-          path: app/build/outputs/apk/full/release/*universal*.apk
+          name: Nuvio2_${{ matrix.group }}
+          path: out/*.apk
           if-no-files-found: error
           retention-days: 30

@@ -197,9 +197,11 @@ android {
             applicationId = "com.nuviofam.tv"
             // Nuvio Fam: our own version number. Bump FAM_VERSION for every release.
             // versionCode stays above upstream's (1083) so every new build updates the last one.
-            val famVersion = 7
+            val famVersion = 8
             versionCode = 20000 + famVersion
-            versionName = "v$famVersion"
+            // Torbox key group (i42, bb3, ...) from local.properties, shown after the version: "v8 i42"
+            val famGroup = localProperties.getProperty("FAM_GROUP", "").trim()
+            versionName = if (famGroup.isEmpty()) "v$famVersion" else "v$famVersion $famGroup"
             buildConfigField("boolean", "FEATURE_PLUGINS_ENABLED", "true")
             buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", "true")
             buildConfigField("boolean", "FEATURE_IN_APP_TRAILERS_ENABLED", "true")
