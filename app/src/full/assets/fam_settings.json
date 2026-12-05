@@ -230,10 +230,6 @@
     "type": "string",
     "value": "INSTALLED_ADDONS_ONLY"
    },
-   "preferred_audio_language": {
-    "type": "string",
-    "value": "en"
-   },
    "addon_subtitle_startup_mode": {
     "type": "string",
     "value": "FAST_STARTUP"
@@ -264,7 +260,7 @@
    },
    "stream_auto_play_timeout_seconds": {
     "type": "int",
-    "value": 15
+    "value": 10
    },
    "next_episode_threshold_percent_v2": {
     "type": "float",
@@ -327,6 +323,106 @@
    "frame_rate_matching_mode": {
     "type": "string",
     "value": "START_STOP"
+   },
+   "player_preference": {
+    "type": "string",
+    "value": "INTERNAL"
+   },
+   "internal_player_engine": {
+    "type": "string",
+    "value": "EXOPLAYER"
+   },
+   "auto_switch_internal_player_on_error": {
+    "type": "boolean",
+    "value": true
+   },
+   "preload_next_episode_sources": {
+    "type": "boolean",
+    "value": false
+   },
+   "nuvio_performance_mode_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "buffer_engine_enabled": {
+    "type": "boolean",
+    "value": true
+   },
+   "buffer_budget_managed": {
+    "type": "boolean",
+    "value": true
+   },
+   "min_buffer_ms": {
+    "type": "int",
+    "value": 205000
+   },
+   "max_buffer_ms": {
+    "type": "int",
+    "value": 205000
+   },
+   "buffer_for_playback_ms": {
+    "type": "int",
+    "value": 1000
+   },
+   "buffer_for_playback_after_rebuffer_ms": {
+    "type": "int",
+    "value": 1000
+   },
+   "back_buffer_duration_ms": {
+    "type": "int",
+    "value": 120000
+   },
+   "migration_after_rebuffer_lowered_done": {
+    "type": "boolean",
+    "value": true
+   },
+   "migration_allow_large_target_buffer_off_done": {
+    "type": "boolean",
+    "value": true
+   },
+   "migration_back_buffer_duration_bumped_done": {
+    "type": "boolean",
+    "value": true
+   },
+   "migration_back_buffer_duration_reduced_done": {
+    "type": "boolean",
+    "value": true
+   },
+   "migration_buffer_budget_managed_exo_done": {
+    "type": "boolean",
+    "value": true
+   },
+   "migration_load_control_defaults_aligned_done": {
+    "type": "boolean",
+    "value": true
+   },
+   "migration_load_control_defaults_retuned_done": {
+    "type": "boolean",
+    "value": true
+   },
+   "migration_load_control_min_buffer_retuned_done": {
+    "type": "boolean",
+    "value": true
+   },
+   "migration_max_buffer_bumped_done": {
+    "type": "boolean",
+    "value": true
+   },
+   "migration_target_buffer_size_bumped_done": {
+    "type": "boolean",
+    "value": true
+   },
+   "migration_target_buffer_size_reduced_done": {
+    "type": "boolean",
+    "value": true
+   },
+   "migration_vod_cache_back_buffer_zeroed_done": {
+    "type": "boolean",
+    "value": true
+   },
+   "migration_vod_cache_split_done": {
+    "type": "boolean",
+    "value": true
    }
   },
   "mdblist_settings": {
@@ -379,6 +475,12 @@
    "stream_badge_rules": {
     "type": "string",
     "value": ""
+   }
+  },
+  "experience_settings": {
+   "mode": {
+    "type": "string",
+    "value": "ADVANCED"
    }
   }
  }

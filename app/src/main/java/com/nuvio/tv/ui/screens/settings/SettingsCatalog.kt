@@ -30,8 +30,11 @@ internal fun visibleSettingsCategories(
     isDebugBuild: Boolean,
     isWatchPartyAvailable: Boolean = false
 ): List<SettingsCategory> = SettingsCategory.entries.filter { category ->
-    // Nuvio Fam: every setting is fixed in the app, so family only see Account (sign in/out).
-    if (com.nuvio.tv.BuildConfig.FAM_LOCKED) return@filter category == SettingsCategory.ACCOUNT
+    // Nuvio Fam: every setting is fixed in the app; family only see Account (sign in/out)
+    // and Playback, which shows just the Audio section (speakers / soundbars differ per home).
+    if (com.nuvio.tv.BuildConfig.FAM_LOCKED) {
+        return@filter category == SettingsCategory.ACCOUNT || category == SettingsCategory.PLAYBACK
+    }
     when (category) {
         SettingsCategory.ACCOUNT,
         SettingsCategory.PROFILES -> isPrimaryProfile

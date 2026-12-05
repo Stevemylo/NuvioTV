@@ -38,6 +38,7 @@ internal enum class PlaybackSection(
 
 internal fun visiblePlaybackSections(settings: PlayerSettings): List<PlaybackSection> =
     PlaybackSection.entries.filter { section ->
+        if (com.nuvio.tv.BuildConfig.FAM_LOCKED) return@filter section == PlaybackSection.AUDIO
         section != PlaybackSection.BUFFER_NETWORK || settings.usesExoPlayerEngine
     }
 
