@@ -4982,7 +4982,7 @@ private fun FamPauseMenu(
     val items = buildList<Triple<String, androidx.compose.ui.graphics.painter.Painter, () -> Unit>> {
         add(Triple("Resume", playIcon, onResume))
         add(Triple("Subtitles", subsIcon, onSubtitles))
-        add(Triple("Change language / Track", audioIcon, onLanguage))
+        add(Triple("Find ENGLISH language", audioIcon, onLanguage))
         add(Triple("Next link", linkIcon, onNextLink))
         if (showNextEpisode) add(Triple("Next episode", nextEpIcon, onNextEpisode))
         if (showEpisodes) add(Triple("Episodes", episodesIcon, onEpisodes))
