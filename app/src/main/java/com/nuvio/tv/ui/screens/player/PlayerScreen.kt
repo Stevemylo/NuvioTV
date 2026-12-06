@@ -4972,13 +4972,20 @@ private fun FamPauseMenu(
     onDown: () -> Unit
 ) {
     val resumeFocus = remember { FocusRequester() }
-    val items = buildList {
-        add("Resume" to onResume)
-        add("Subtitles" to onSubtitles)
-        add("Change language / Track" to onLanguage)
-        add("Next link" to onNextLink)
-        if (showNextEpisode) add("Next episode" to onNextEpisode)
-        if (showEpisodes) add("Episodes" to onEpisodes)
+    // same icons as the control bar
+    val playIcon = rememberRawSvgPainter(R.raw.ic_player_play)
+    val nextEpIcon = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Default.SkipNext)
+    val subsIcon = rememberRawSvgPainter(R.raw.ic_player_subtitles)
+    val audioIcon = rememberRawSvgPainter(R.raw.ic_player_audio_filled)
+    val linkIcon = rememberRawSvgPainter(R.raw.ic_player_source)
+    val episodesIcon = rememberRawSvgPainter(R.raw.ic_player_episodes)
+    val items = buildList<Triple<String, androidx.compose.ui.graphics.painter.Painter, () -> Unit>> {
+        add(Triple("Resume", playIcon, onResume))
+        add(Triple("Subtitles", subsIcon, onSubtitles))
+        add(Triple("Change language / Track", audioIcon, onLanguage))
+        add(Triple("Next link", linkIcon, onNextLink))
+        if (showNextEpisode) add(Triple("Next episode", nextEpIcon, onNextEpisode))
+        if (showEpisodes) add(Triple("Episodes", episodesIcon, onEpisodes))
     }
     Dialog(
         onDismissRequest = onResume, // Back = Resume
@@ -4992,7 +4999,7 @@ private fun FamPauseMenu(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items.forEachIndexed { i, (label, action) ->
+                items.forEachIndexed { i, (label, icon, action) ->
                     val last = i == items.lastIndex
                     var mod = Modifier.width(300.dp)
                     if (i == 0) mod = mod.focusRequester(resumeFocus)
@@ -5019,21 +5026,22 @@ private fun FamPauseMenu(
                             )
                         )
                     ) {
-                        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            androidx.tv.material3.Icon(
+                                painter = icon,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
                             androidx.tv.material3.Text(label, fontSize = 18.sp)
                         }
                     }
                 }
-            }
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = 56.dp, bottom = 40.dp)
-            ) {
-                androidx.tv.material3.Text(title, fontSize = 26.sp, color = Color.White)
-                if (subtitle != null) androidx.tv.material3.Text(subtitle, fontSize = 16.sp, color = Color(0xFFDDDDDD))
-                androidx.tv.material3.Text("▼  Down for all controls", fontSize = 12.sp, color = Color(0x99FFFFFF),
-                    modifier = Modifier.padding(top = 10.dp))
             }
         }
     }
