@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [i42, bb3]
+        group: [mm4]   # v12 for the new group mm4 only. Normal: [i42, bb3, mm4]
 
     steps:
       - name: Checkout
@@ -67,10 +67,12 @@ jobs:
           GROUP: ${{ matrix.group }}
           KEY_I42: ${{ secrets.FAM_TORBOX_KEY_I42 }}
           KEY_BB3: ${{ secrets.FAM_TORBOX_KEY_BB3 }}
+          KEY_MM4: ${{ secrets.FAM_TORBOX_KEY_MM4 }}
         run: |
           case "$GROUP" in
             i42) key="$KEY_I42" ;;
             bb3) key="$KEY_BB3" ;;
+            mm4) key="$KEY_MM4" ;;
             *) key="" ;;
           esac
           key="$(printf '%s' "$key" | tr -d '[:space:]')"
