@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [mm4]   # v12 for the new group mm4 only. Normal: [i42, bb3, mm4]
+        group: [i42, bb3, mm4]
 
     steps:
       - name: Checkout
