@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [i42, bb3, mm4]
+        group: [pr1]
 
     steps:
       - name: Checkout
@@ -68,11 +68,13 @@ jobs:
           KEY_I42: ${{ secrets.FAM_TORBOX_KEY_I42 }}
           KEY_BB3: ${{ secrets.FAM_TORBOX_KEY_BB3 }}
           KEY_MM4: ${{ secrets.FAM_TORBOX_KEY_MM4 }}
+          KEY_PR1: ${{ secrets.FAM_TORBOX_KEY_PR1 }}
         run: |
           case "$GROUP" in
             i42) key="$KEY_I42" ;;
             bb3) key="$KEY_BB3" ;;
             mm4) key="$KEY_MM4" ;;
+            pr1) key="$KEY_PR1" ;;
             *) key="" ;;
           esac
           key="$(printf '%s' "$key" | tr -d '[:space:]')"
