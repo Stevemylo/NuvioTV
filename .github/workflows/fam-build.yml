@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [pr1]
+        group: [i42, bb3, mm4, pr1]
 
     steps:
       - name: Checkout
